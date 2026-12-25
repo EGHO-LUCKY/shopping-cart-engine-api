@@ -61,7 +61,8 @@ const createUser = async (req, res) => {
 
         return res.status(201).json({
             message: "Registration successful. Please check your email to verify your account",
-            verificationToken
+            verificationToken,
+            note: "I added verification token because Render's free tier does not support emails."
         });
         
     } catch(err) {
@@ -233,7 +234,11 @@ const forgotPassword = async (req, res) => {
             passwordResetEmail(user.lastName, passwordResetUrl, passwordResetToken)
         );
 
-        return res.status(200).json({ message: "Please check your email to reset your account" });
+        return res.status(200).json({ 
+            message: "Please check your email to reset your account",
+            passwordResetToken,
+            note: "I added password reset token because Render's free tier does not support emails." 
+        });
 
     } catch (err){
         console.log(err.message);
