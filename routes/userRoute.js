@@ -9,6 +9,11 @@ router.post('/auth/verify-email', userController.verifyEmail);
 router.post('/auth/login', userController.loginUser);
 
 
+// password reset route
+router.post('/auth/forgot-password', userController.forgotPassword);
+router.post('/auth/reset-password', userController.resetPassword);
+
+
 // users route
 router.get('/users', authenticate, authorizeRole('admin'), userController.getUsers);
 router.get('/users/:id', authenticate, authorizeRole('admin'), validateId, userController.getUserById);

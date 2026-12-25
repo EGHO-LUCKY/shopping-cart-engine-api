@@ -19,17 +19,18 @@ const userSchema = new Schema ({
 }, { timestamps: true })
 
 userSchema.pre("save", function () {
-    const emailLowerCase = _.toLower(this.email);
-    this.email = emailLowerCase
+    if (this.email) {
+        this.email = _.toLower(this.email);
+    }
 });
 
 userSchema.pre("save", async function () {
+    if (!this.isModified("password")) return;
     try {
         const passwordHash = await bcrypt.hash(this.password, 10);
         this.password = passwordHash;
-
     } catch (err) {
-        console.log("Password Hashing failed");
+        console.log("Password Hashing failed");;
     }
 });
 

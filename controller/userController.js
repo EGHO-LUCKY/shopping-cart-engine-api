@@ -6,12 +6,13 @@ const _ = require('lodash');
 const sendEmails = require('../utils/sendEmails');
 const crypto = require('crypto');
 const verificationEmail = require('../templates/verificationEmail')
+const passwordResetEmail = require('../templates/passwordResetEmail')
 
 const createUser = async (req, res) => {
     const { firstName, lastName, email, password } = req.body;
     
     if (!firstName || !lastName || !email || !password) return res.status(400)
-        .json({message: "Missing field(s)"});
+        .json({message: "Missing field\(s\)"});
 
     if (!validator.isEmail(email)) return res.status(400)
         .json({message: "Invalid Email"});
@@ -156,7 +157,7 @@ const loginUser = async (req, res) => {
 
             await user.save();
 
-            return res.status(400).json({ 
+            return res.status(200).json({ 
                 message: "Please check your email to verify your account",
                 verificationToken
             });
@@ -196,6 +197,93 @@ const loginUser = async (req, res) => {
     }
 }
 
+const forgotPassword = async (req, res) => {
+    const { email } = req.body;
+
+    try {
+        const user = await User.findOne({ email });
+
+        if (!user) return res.status(404).json({ message: "No account found." });
+
+        const passwordResetToken = crypto
+            .randomBytes(32)
+            .toString('hex');
+
+        // Hash the token before storing it
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(passwordResetToken)
+            .digest('hex');
+
+        
+        user.verificationToken = hashedToken;
+        user.verificationTokenExpires = Date.now() + 15 * 60 * 1000;
+
+        await user.save();
+
+        // Verification link
+        const passwordResetUrl =
+            `${process.env.FRONTEND_URL}/reset-password?token=${passwordResetToken}`;
+
+
+        const emailLower = _.toLower(email);
+        sendEmails(
+            emailLower,
+            "Reset Password",
+            passwordResetEmail(user.lastName, passwordResetUrl, passwordResetToken)
+        );
+
+        return res.status(200).json({ message: "Please check your email to reset your account" });
+
+    } catch (err){
+        console.log(err.message);
+        return res.status(500).json({ message: "Unable to initiate password reset" });
+    }
+}
+
+const resetPassword = async (req, res) => {
+    const { password1, password2, token } = req.body;
+    if (!password1 || !password2 || !token) return res.status(400)
+        .json({ message: "Missing Field(s)" });
+
+    if (password1 !== password2) return res.status(400)
+        .json({ message: "Password mismatch" });
+
+    try {
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(token)
+            .digest('hex');
+
+        const user = await User.findOne({
+            verificationToken: hashedToken,
+            verificationTokenExpires: { $gt: Date.now() }
+        });
+
+        if (!user) {
+            return res.status(400).json({
+                message: "Invalid or expired password-reset link."
+            });
+        }
+
+        user.password = password1;
+        user.verificationToken = undefined;
+        user.verificationTokenExpires = undefined;
+
+        await user.save();
+        return res.json({
+            message: "Password reset successful."
+        });
+
+    } catch (err) {
+        console.log(err.message);
+
+        return res.status(500).json({
+            message: "Unable to verify email. Please try again."
+        });
+    }
+}
+
 const getUsers = async (req, res) => {
     try {
         const users = await User.find({});
@@ -231,6 +319,8 @@ module.exports = {
     createUser,
     verifyEmail,
     loginUser,
+    forgotPassword,
+    resetPassword,
     getUsers,
     getUserById
 }
