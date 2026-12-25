@@ -358,7 +358,49 @@ Content-Type: application/json
 }
 ```
 
-------------------------------------------------------------------------
+# API Endpoints
+
+  -----------------------------------------------------------------------------
+  Endpoint                                  Description
+  ----------------------------------------- -----------------------------------
+  `POST /auth/register`                     Register a new user account.
+
+  `POST /auth/verify-email`                 Verify a user's email address.
+
+  `POST /auth/login`                        Authenticate a user and obtain an
+                                            access token.
+
+  `GET /users`                              Retrieve all registered users.
+
+  `GET /users/:id`                          Retrieve a user by ID.
+
+  `POST /category/create`                   Create a new product category.
+
+  `GET /category`                           Retrieve all product categories.
+
+  `POST /category/:id`                      Update a category by ID.
+
+  `POST /products/create`                   Create a new product.
+
+  `GET /products`                           Retrieve all products.
+
+  `GET /products/:id`                       Retrieve a product by ID.
+
+  `POST /products/:id`                      Update a product by ID.
+
+  `DELETE /products/:id`                    Delete a product by ID.
+
+  `GET /cart`                               Retrieve the authenticated user's
+                                            shopping cart.
+
+  `POST /cart/add-item`                     Add a product to the shopping cart.
+
+  `GET /cart/remove-item/:productId`        Remove a product from the shopping
+                                            cart.
+
+  `POST /cart/update-quantity/:productId`   Update the quantity of a product in
+                                            the shopping cart.
+  -----------------------------------------------------------------------------
 
 ## Notes
 
