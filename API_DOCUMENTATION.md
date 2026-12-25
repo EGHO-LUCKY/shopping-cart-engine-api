@@ -79,6 +79,50 @@ Authenticates a user and returns an access token.
 }
 ```
 
+## Forgot Password
+
+**POST** `/auth/forgot-password`
+
+Initiates the password recovery process for a user account. The user
+provides their registered email address.
+
+**Request headers**
+
+``` http
+Content-Type: application/json
+```
+
+**Request body**
+
+``` json
+{
+  "email": "johndoe@gmail.com"
+}
+```
+
+## Reset Password
+
+**POST** `/auth/reset-password`
+
+Resets the user's password using a valid password reset token. Both
+password fields should contain the same new password.
+
+**Request headers**
+
+``` http
+Content-Type: application/json
+```
+
+**Request body**
+
+``` json
+{
+  "password1": "helloworld1",
+  "password2": "helloworld1",
+  "token": "<PASSWORD_RESET_TOKEN>"
+}
+```
+
 ------------------------------------------------------------------------
 
 ## 2. User Management
@@ -369,6 +413,15 @@ Content-Type: application/json
 
   `POST /auth/login`                        Authenticate a user and obtain an
                                             access token.
+
+  `POST /auth/forget-password`              Initiates the password recovery
+                                            process by sending a reset request
+                                            to the user's registered email
+                                            address.                            
+
+  `POST /auth/reset-password`               Resets the user's password using a
+                                            valid password reset token and
+                                            matching new password fields.
 
   `GET /users`                              Retrieve all registered users.
 
