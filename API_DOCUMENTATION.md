@@ -1,4 +1,4 @@
-# E-Commerce API Documentation
+# API Documentation
 
 A collection of API endpoints for user authentication, user management,
 product categories, products, and shopping cart operations.
