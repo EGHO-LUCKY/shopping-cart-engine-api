@@ -2,7 +2,7 @@ const { Schema, model } = require('mongoose');
 
 const cartItemSchema = new Schema ({
     product: {
-        type: Schemaa.Types.ObjectId,
+        type: Schema.Types.ObjectId,
         ref: 'Product'
     }, 
     quantity: {
@@ -18,13 +18,12 @@ const cartItemSchema = new Schema ({
 }, { _id: false }); // No need for separate _id for each item
 
 const cartSchema = new Schema ({
-    // user: {
-    //     type: Schema.Types.ObjectId,
-    //     ref: 'User',
-    //     required: true,
-    //     unique: true
-    // }, This will be made function in the future project.
-    
+    user: {
+        type: Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+        unique: true
+    },
     items: [cartItemSchema]
 }, { timestamps: true })
 

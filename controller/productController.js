@@ -1,8 +1,8 @@
 const Product = require('../models/productModel');
 
 const createProduct = async (req, res) => {
-    const { name, description, price, category } = req.body;
-    if ( !name || !description || !price || !category ) return res.status(400)
+    const { name, description, price, stock, category } = req.body;
+    if ( !name || !description || !price || !stock || !category ) return res.status(400)
         .json({ message: "Missing fields(s)" })
 
     try {
@@ -10,6 +10,7 @@ const createProduct = async (req, res) => {
             name,
             description,
             price,
+            stock,
             category
         })
 
@@ -51,19 +52,20 @@ const getProductById = async (req, res) => {
 
 const updateProductById = async (req, res) => {
     const id = req.params.id;
-    const { name, description, price, category } = req.body;
+    const { name, description, price, stock, category } = req.body;
     const update = {};
     
     if (name !== undefined) update.name = name;
     if (description !== undefined) update.description = description;
     if (price !== undefined) update.price = price;
     if (category !== undefined) update.category = category;
+    if (stock !== undefined) update.stock = stock;
 
     try {
         const updatedProduct = await Product.findByIdAndUpdate(
             id,
             update,
-            {returnDocument: 'after}'}
+            {returnDocument: 'after'}
         ).populate('category', 'name');
 
         if (!updatedProduct) return res.status(404)

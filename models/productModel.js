@@ -15,6 +15,11 @@ const productSchema = new Schema ({
         required: [true, 'Price is required'],
         min: [0, 'Price cannot be negative'] 
     },
+    stock: {
+        type: Number,
+        required: [true, 'Quantity of product required'],
+        min: [0, 'Stock cannot be negative']
+    },
     category: {
         type: Schema.Types.ObjectId,
         ref: 'Category',

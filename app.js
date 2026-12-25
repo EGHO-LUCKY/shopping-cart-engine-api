@@ -1,7 +1,11 @@
 require('dotenv').config();
 const express = require('express');
+const userRoute = require('./routes/userRoute');
 const categoryRoute = require('./routes/categoryRoute');
 const productRoute = require('./routes/productRoute');
+const cartRoute = require('./routes/cartRoute');
+const sendEmail = require('./utils/sendEmails');
+const { authenticate } = require('./middleware/auth');
 
 // INITIALIZE EXPRESS APP
 const app = express();
@@ -18,12 +22,14 @@ app.get('/', (req, res) => {
 });
 
 // REGISTER ROUTES
+app.use('/api/', userRoute);
 app.use('/api/', productRoute);
-app.use('/api/', categoryRoute);
+app.use('/api/', authenticate, categoryRoute);
+app.use('/api/', authenticate, cartRoute);
 
 // HANDLES UNDEFINED ROUTES
-app.get('/', (req, res) => {
-    res.send("Oops! Page not found");
+app.use((req, res) => {
+    res.status(404).json({ message: `Oops! Route ${req.originalUrl} not found` });
 });
 
 // START SERVER
