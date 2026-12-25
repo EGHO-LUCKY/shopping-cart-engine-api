@@ -59,7 +59,8 @@ const createUser = async (req, res) => {
         );
 
         return res.status(201).json({
-            message: "Registration successful. Please check your email to verify your account"
+            message: "Registration successful. Please check your email to verify your account",
+            verificationToken
         });
         
     } catch(err) {
@@ -122,9 +123,44 @@ const loginUser = async (req, res) => {
     const emailLower = _.toLower(email.trim());
 
     try {
-        const user = await User.findOne({email: emailLower, isVerified: true}).select("+password");
+        const user = await User.findOne({email: emailLower}).select("+password");
         if (!user) return res.status(401)
             .json({ message: "Invalid Credentials" });
+
+        if (!user.isVerified) {
+            // Generate a secure verification token
+            const verificationToken = crypto
+                .randomBytes(32)
+                .toString('hex');
+
+            // Hash the token before storing it
+            const hashedToken = crypto
+                .createHash('sha256')
+                .update(verificationToken)
+                .digest('hex');
+
+            user.verificationToken = hashedToken;
+            user.verificationTokenExpires = Date.now() + 15 * 60 * 1000;
+
+            // Verification link
+            const verificationUrl =
+                `${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`;
+
+
+            const emailLower = _.toLower(email);
+            sendEmails(
+                emailLower,
+                "User Verification",
+                verificationEmail(user.lastName, verificationUrl, verificationToken)
+            );
+
+            await user.save();
+
+            return res.status(400).json({ 
+                message: "Please check your email to verify your account",
+                verificationToken
+            });
+        }
     
         const validPassword = await bcrypt.compare(password, user.password);
         if (!validPassword) return res.status(401)
